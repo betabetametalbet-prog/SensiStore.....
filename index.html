@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SensiStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1e1e1e;
+  --accent:#c8f43e;--accent2:#ff4f4f;
+  --text:#f0f0f0;--muted:#777;--border:#2a2a2a;--radius:14px;
+  --sidebar:240px;--header-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.page{animation:pageFadeIn .35s cubic-bezier(.4,0,.2,1) both;}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── LAYOUT ─── */
+.app-shell{display:flex;min-height:100vh;}
+.sidebar{display:none;width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;flex-direction:column;z-index:300;}
+.sidebar-logo{padding:22px 20px 18px;font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--accent);border-bottom:1px solid var(--border);animation:logoPulse 3s ease-in-out infinite;}
+.sidebar-logo span{color:var(--text);}
+.sidebar-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:4px;}
+.sidebar-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;}
+.sidebar-item:hover{background:rgba(200,244,62,.06);color:var(--text);}
+.sidebar-item.active{background:rgba(200,244,62,.12);color:var(--accent);}
+.sidebar-item .s-icon{font-size:18px;width:24px;text-align:center;}
+.sidebar-footer{padding:16px 10px;border-top:1px solid var(--border);}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background .2s;}
+.sidebar-user:hover{background:var(--surface2);}
+.sidebar-avatar{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0;}
+.sidebar-avatar img{width:100%;height:100%;object-fit:cover;}
+.sidebar-username{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-useremail{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.main-content{flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ─── HEADER ─── */
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px;height:var(--header-h);animation:slideDown .4s cubic-bezier(.4,0,.2,1) both;}
+@keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes logoPulse{0%,100%{text-shadow:0 0 8px rgba(200,244,62,.3)}50%{text-shadow:0 0 20px rgba(200,244,62,.7),0 0 40px rgba(200,244,62,.3)}}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--accent);white-space:nowrap;flex-shrink:0;animation:logoPulse 3s ease-in-out infinite;}
+.logo span{color:var(--text);}
+.search-wrap{flex:1;position:relative;}
+.search-wrap::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5;pointer-events:none;}
+.search{width:100%;padding:10px 12px 10px 36px;background:var(--surface2);border:1px solid var(--border);border-radius:50px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .25s,box-shadow .25s;}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,244,62,.12);}
+.search::placeholder{color:var(--muted);}
+.header-avatar{width:34px;height:34px;border-radius:50%;border:2px solid var(--accent);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;transition:box-shadow .2s;}
+.header-avatar:hover{box-shadow:0 0 12px rgba(200,244,62,.4);}
+.header-avatar img{width:100%;height:100%;object-fit:cover;}
+
+/* ─── BANNER ─── */
+.banner{background:linear-gradient(135deg,#c8f43e 0%,#9be02b 100%);color:#0a0a0a;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+.banner::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);animation:bannerSheen 3.5s ease-in-out infinite;}
+@keyframes bannerSheen{0%{transform:translateX(-100%) skewX(-15deg)}55%,100%{transform:translateX(100%) skewX(-15deg)}}
+.banner-text{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;position:relative;z-index:1;}
+.banner-badge{background:#0a0a0a;color:var(--accent);font-size:11px;font-weight:700;padding:4px 10px;border-radius:50px;letter-spacing:1px;position:relative;z-index:1;animation:badgeBounce 2s ease-in-out infinite;}
+@keyframes badgeBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+.page-body{flex:1;overflow-y:auto;padding-bottom:80px;}
+.section-header{padding:20px 16px 10px;display:flex;align-items:center;justify-content:space-between;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+.section-count{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* ─── GRID / CARDS ─── */
+#loja{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 12px 12px;}
+.card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s;animation:cardIn .45s cubic-bezier(.4,0,.2,1) both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card:hover{border-color:var(--accent);box-shadow:0 0 28px rgba(200,244,62,.16),0 8px 30px rgba(0,0,0,.5);transform:translateY(-4px);}
+.card:active{transform:scale(.96);}
+.card-img-wrap{position:relative;overflow:hidden;}
+.card img{width:100%;height:130px;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.card:hover img{transform:scale(1.09);}
+.card-tag{position:absolute;top:8px;left:8px;background:var(--accent);color:#0a0a0a;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 7px;border-radius:50px;text-transform:uppercase;}
+.card-body{padding:10px 11px 12px;}
+.card-name{font-size:13px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-desc{font-size:11px;color:var(--muted);margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.price{color:var(--accent);font-weight:700;font-size:15px;}
+.card-buy{background:var(--accent);color:#0a0a0a;border:none;width:28px;height:28px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;transition:transform .25s cubic-bezier(.68,-.55,.27,1.55),box-shadow .2s;}
+.card-buy:hover{transform:rotate(90deg) scale(1.2);box-shadow:0 0 14px rgba(200,244,62,.55);}
+.empty-state{grid-column:span 2;text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state-icon{font-size:56px;margin-bottom:12px;display:block;animation:floatIcon 2.5s ease-in-out infinite;}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.empty-state-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--text);}
+.empty-state-sub{font-size:13px;margin-top:6px;}
+
+/* ─── PÁGINAS ─── */
+#detalhe,#perfil,#admin{display:none;padding:16px;}
+.detail-back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:16px;padding:6px 14px;border:1px solid var(--border);border-radius:50px;transition:color .2s,border-color .2s,background .2s,transform .2s;}
+.detail-back:hover{color:var(--accent);border-color:var(--accent);background:rgba(200,244,62,.06);transform:translateX(-3px);}
+.detail-img{width:100%;border-radius:var(--radius);height:220px;object-fit:cover;margin-bottom:16px;border:1px solid var(--border);}
+.detail-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:6px;}
+.detail-desc{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+.detail-price{font-size:26px;font-weight:700;color:var(--accent);margin-bottom:16px;}
+.stars-label{font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.stars{display:flex;gap:4px;margin-bottom:8px;}
+.star{font-size:34px;cursor:pointer;color:#2e2e2e;display:inline-block;line-height:1;transition:color .12s,transform .12s,filter .12s;user-select:none;}
+.star.filled{color:var(--accent);filter:drop-shadow(0 0 10px rgba(200,244,62,.8));}
+.star-particle{position:fixed;pointer-events:none;z-index:9999;font-size:16px;animation:particleFly .75s ease-out forwards;}
+@keyframes particleFly{from{opacity:1;transform:translate(0,0) scale(1.2)}to{opacity:0;transform:var(--fly) scale(.4)}}
+.media-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);padding:5px 14px;border-radius:50px;font-size:13px;font-weight:600;margin-bottom:20px;border:1px solid var(--border);transition:border-color .3s,box-shadow .3s;}
+.media-badge.glow{border-color:var(--accent);box-shadow:0 0 14px rgba(200,244,62,.25);}
+.comments-section{margin-top:20px;}
+.comments-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:12px;}
+.comment-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px 10px 26px;margin-bottom:8px;font-size:13px;line-height:1.5;position:relative;}
+.comment-item::before{content:'"';color:var(--accent);font-size:20px;font-family:'Bebas Neue',sans-serif;position:absolute;top:4px;left:10px;opacity:.5;}
+.divider{height:1px;background:var(--border);margin:20px 0;}
+
+/* ─── INPUTS ─── */
+input,textarea,select{width:100%;padding:12px 14px;margin-top:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .25s,box-shadow .25s,background .25s;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,244,62,.1);background:#1a1a1a;}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+textarea{resize:vertical;min-height:80px;}
+select option{background:var(--surface2);color:var(--text);}
+.form-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:14px;display:block;}
+.form-label:first-child{margin-top:0;}
+.info-box{margin-top:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* ─── VALIDAÇÃO ─── */
+.input-wrap{position:relative;margin-top:8px;}
+.input-wrap input{margin-top:0;padding-right:40px;}
+.input-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+.input-msg{font-size:11px;margin-top:5px;min-height:16px;padding-left:2px;line-height:1.4;}
+.input-msg.ok{color:#80c840;} .input-msg.err{color:#f08080;} .input-msg.warn{color:#c8c040;}
+.input-wrap input.v-valid{border-color:#2a4a00!important;box-shadow:0 0 0 2px rgba(80,200,50,.1)!important;}
+.input-wrap input.v-invalid{border-color:#4a1010!important;box-shadow:0 0 0 2px rgba(200,50,50,.1)!important;}
+.senha-strength{height:3px;background:var(--border);border-radius:3px;margin-top:6px;overflow:hidden;}
+.senha-bar{height:100%;width:0%;border-radius:3px;transition:width .35s,background .35s;}
+.senha-bar.fraca{background:#ff4f4f;width:25%;} .senha-bar.media{background:#c8c040;width:55%;}
+.senha-bar.boa{background:#80c840;width:80%;} .senha-bar.forte{background:var(--accent);width:100%;}
+
+/* ─── BUTTONS ─── */
+.btn{background:var(--accent);color:#0a0a0a;border:none;padding:14px;border-radius:10px;width:100%;margin-top:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.5px;position:relative;overflow:hidden;transition:background .2s,transform .15s,box-shadow .2s;}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-120%);}
+.btn:hover::before{animation:btnSheen .45s ease forwards;}
+@keyframes btnSheen{to{transform:translateX(120%)}}
+.btn:hover{background:#d4f94a;box-shadow:0 4px 22px rgba(200,244,62,.38);transform:translateY(-2px);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:rgba(200,244,62,.06);box-shadow:none;}
+.btn-danger{background:var(--accent2);}
+.btn-danger:hover{background:#ff6b6b;box-shadow:0 4px 22px rgba(255,79,79,.38);}
+.btn-dark{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-dark:hover{border-color:var(--accent);background:#222;box-shadow:none;}
+.btn-sm{padding:9px 18px;font-size:13px;width:auto;margin-top:0;flex-shrink:0;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.22);transform:scale(0);animation:rippleAnim .65s linear;pointer-events:none;}
+@keyframes rippleAnim{to{transform:scale(5);opacity:0}}
+.inline-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.inline-row input,.inline-row select{margin-top:0;flex:1;}
+
+/* ─── MENU ─── */
+.menu{position:fixed;bottom:0;left:0;width:100%;background:rgba(10,10,10,.96);backdrop-filter:blur(22px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 14px;z-index:200;}
+.menu-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);cursor:pointer;padding:6px 12px;border-radius:14px;transition:color .2s,background .2s;font-weight:500;}
+.menu-item:hover{color:var(--accent);background:rgba(200,244,62,.06);}
+.menu-item.active{color:var(--accent);}
+.menu-item.active .menu-icon{filter:drop-shadow(0 0 8px rgba(200,244,62,.65));animation:menuBounce .45s cubic-bezier(.68,-.55,.27,1.55);}
+@keyframes menuBounce{0%{transform:scale(.65) translateY(6px)}65%{transform:scale(1.3) translateY(-5px)}100%{transform:scale(1) translateY(0)}}
+.menu-icon{font-size:20px;transition:transform .2s;}
+
+/* ─── PERFIL ─── */
+#perfil{padding:0;}
+.perfil-hero{background:linear-gradient(160deg,#0f1f00 0%,var(--bg) 70%);padding:28px 20px 0;position:relative;overflow:hidden;}
+.perfil-hero::before{content:'';position:absolute;top:-80px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(200,244,62,.10) 0%,transparent 70%);}
+.perfil-top{display:flex;align-items:flex-end;gap:16px;position:relative;z-index:1;}
+.perfil-avatar-wrap{position:relative;flex-shrink:0;}
+.perfil-avatar{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);box-shadow:0 0 26px rgba(200,244,62,.3);}
+.perfil-avatar-edit{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#0a0a0a;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg);transition:transform .2s;}
+.perfil-avatar-edit:hover{transform:scale(1.15);}
+.perfil-info{flex:1;padding-bottom:4px;}
+.perfil-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;line-height:1;}
+.perfil-email{font-size:12px;color:var(--muted);margin-top:2px;}
+.perfil-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(200,244,62,.12);border:1px solid rgba(200,244,62,.3);border-radius:50px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--accent);margin-top:6px;}
+.perfil-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 20px;border-bottom:1px solid var(--border);}
+.stat-card{background:var(--surface2);border-radius:10px;padding:10px 6px;border:1px solid var(--border);text-align:center;transition:border-color .2s,transform .2s;}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+.stat-label{font-size:9px;color:var(--muted);margin-top:1px;text-transform:uppercase;letter-spacing:.5px;}
+.perfil-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 20px;overflow-x:auto;gap:0;}
+.perfil-tab{padding:12px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;margin-bottom:-1px;}
+.perfil-tab:hover{color:var(--text);}
+.perfil-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.perfil-tab-content{display:none;padding:20px;}
+.perfil-tab-content.active{display:block;animation:pageFadeIn .3s both;}
+
+/* ─── CONFIG ─── */
+.config-section{margin-bottom:24px;}
+.config-section-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--muted);margin-bottom:10px;}
+.config-item{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:8px;transition:border-color .2s;gap:12px;}
+.config-item:hover{border-color:rgba(200,244,62,.2);}
+.config-item-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+.config-icon{width:36px;height:36px;border-radius:10px;background:rgba(200,244,62,.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.config-label{font-size:14px;font-weight:600;}
+.config-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#2a2a2a;border-radius:50px;cursor:pointer;transition:background .3s;border:1px solid var(--border);}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:2px;top:50%;transform:translateY(-50%);background:var(--muted);border-radius:50%;transition:transform .3s,background .3s;}
+.toggle input:checked+.toggle-slider{background:rgba(200,244,62,.2);border-color:var(--accent);}
+.toggle input:checked+.toggle-slider::before{transform:translateY(-50%) translateX(20px);background:var(--accent);}
+.avatar-change-box{background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:border-color .25s,background .25s;margin-top:8px;}
+.avatar-change-box:hover{border-color:var(--accent);background:#1a1a1a;}
+.avatar-change-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin:0 auto 12px;display:block;}
+.avatar-change-hint{font-size:12px;color:var(--muted);}
+.pedido-mini{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:cardIn .3s both;}
+.pedido-mini-info{flex:1;min-width:0;}
+.pedido-mini-cod{font-family:monospace;font-size:11px;color:var(--accent);font-weight:700;}
+.pedido-mini-prod{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pedido-mini-data{font-size:11px;color:var(--muted);}
+.pedido-mini-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn-mini-ap{background:var(--accent);color:#0a0a0a;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.btn-mini-rc{background:var(--accent2);color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.btn-mini-ap:hover,.btn-mini-rc:hover{opacity:.8;}
+.pedido-status-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;text-transform:uppercase;letter-spacing:1px;flex-shrink:0;}
+.status-aguardando{background:#2a2a00;color:#c8c040;}
+.status-aprovado{background:#0a1a00;color:#80c840;}
+.status-recusado{background:#1a0000;color:#c84040;}
+
+/* ─── ADMIN (CRIAR) ─── */
+#admin{display:none;padding:0;}
+.admin-inner{max-width:580px;margin:0 auto;padding:20px 16px 40px;}
+.admin-back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:20px;padding:6px 14px;border:1px solid var(--border);border-radius:50px;transition:color .2s,border-color .2s,background .2s,transform .2s;}
+.admin-back:hover{color:var(--accent);border-color:var(--accent);background:rgba(200,244,62,.06);transform:translateX(-3px);}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:4px;}
+.admin-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+.form-card-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.img-picker-btn{width:100%;padding:12px 14px;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:border-color .25s,background .25s;margin-top:8px;}
+.img-picker-btn:hover{border-color:var(--accent);background:#1a1a1a;color:var(--text);}
+.img-preview-box{margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative;}
+.img-preview-box img{width:100%;height:140px;object-fit:cover;display:block;}
+.remove-img{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.72);color:var(--accent2);border:none;border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.img-or{text-align:center;color:var(--muted);font-size:12px;margin:10px 0;position:relative;}
+.img-or::before,.img-or::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.img-or::before{left:0;} .img-or::after{right:0;}
+
+/* ─── AUTH ─── */
+#auth{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;overflow-y:auto;padding-bottom:40px;}
+.auth-hero{background:linear-gradient(160deg,#0f1f00 0%,#0a0a0a 60%);padding:60px 24px 36px;text-align:center;position:relative;overflow:hidden;}
+.auth-hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,244,62,.18) 0%,transparent 70%);animation:heroPulse 3s ease-in-out infinite;}
+@keyframes heroPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.7}50%{transform:translateX(-50%) scale(1.15);opacity:1}}
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:4px;position:relative;z-index:1;color:var(--accent);animation:logoPulse 3s ease-in-out infinite;}
+.auth-logo span{color:var(--text);}
+.auth-tagline{font-size:13px;color:var(--muted);margin-top:6px;position:relative;z-index:1;}
+.auth-tabs{display:flex;margin:24px 20px 0;background:var(--surface2);border-radius:12px;padding:4px;border:1px solid var(--border);}
+.auth-tab{flex:1;padding:10px;text-align:center;cursor:pointer;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);transition:background .25s,color .25s;}
+.auth-tab.active{background:var(--accent);color:#0a0a0a;}
+.auth-form{padding:20px;animation:pageFadeIn .35s both;}
+.avatar-picker{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px;}
+.avatar-preview{width:96px;height:96px;border-radius:50%;background:var(--surface2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;overflow:hidden;transition:border-color .25s,box-shadow .25s;position:relative;}
+.avatar-preview:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(200,244,62,.2);}
+.avatar-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:22px;border-radius:50%;}
+.avatar-preview:hover .avatar-overlay{opacity:1;}
+.avatar-hint{font-size:12px;color:var(--muted);}
+
+/* ─── PIX ─── */
+.pix{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);justify-content:center;align-items:center;z-index:999;backdrop-filter:blur(6px);}
+.pix-box{background:var(--surface);border:1px solid var(--border);padding:24px 20px;border-radius:20px;text-align:center;width:92%;max-width:360px;max-height:90vh;overflow-y:auto;}
+.pix-icon{font-size:40px;margin-bottom:8px;display:block;}
+.pix-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:6px;}
+.pix-key{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;color:var(--accent);font-weight:600;margin:10px 0;word-break:break-all;}
+.pix-valor-destaque{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:2px;color:var(--accent);margin:6px 0 14px;text-shadow:0 0 20px rgba(200,244,62,.4);}
+.pix-divider{height:1px;background:var(--border);margin:16px 0;}
+.pix-step-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.pix-code-wrap{background:#0a1a00;border:1px solid #2a4a00;border-radius:12px;padding:14px;margin:10px 0;text-align:center;}
+.pix-code{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--accent);word-break:break-all;text-shadow:0 0 12px rgba(200,244,62,.5);}
+.pix-copy-code{margin-top:10px;background:transparent;border:1px solid #2a4a00;color:#a0c040;font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;display:inline-block;}
+.pix-copy-code:hover{background:rgba(200,244,62,.1);}
+.pix-info-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;text-align:left;}
+.pix-info-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;color:var(--muted);}
+.pix-info-row+.pix-info-row{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;}
+.antifraude-box{margin-top:12px;background:#0f1f00;border:1px solid #2a4a00;border-radius:10px;padding:10px 12px;font-size:12px;color:#a0c040;line-height:1.5;text-align:left;}
+.pix-success-icon{font-size:48px;display:block;margin-bottom:8px;}
+.verif-box{border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;}
+.verif-ok{background:#0a1a00;border:1px solid #2a4a00;color:#a0c040;}
+.verif-wait{background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+.verif-recusado{background:#1a0000;border:1px solid #4a0000;color:#f08080;}
+.verif-not-found{background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+
+/* ─── LOADING ─── */
+.loading-overlay{position:fixed;inset:0;background:rgba(10,10,10,.85);display:flex;align-items:center;justify-content:center;z-index:9000;backdrop-filter:blur(4px);}
+.loading-box{text-align:center;}
+.loading-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--muted);}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0a0a0a;font-weight:700;font-size:13px;padding:10px 22px;border-radius:50px;z-index:9999;white-space:nowrap;pointer-events:none;animation:toastIn .38s cubic-bezier(.68,-.55,.27,1.55) both;box-shadow:0 4px 20px rgba(200,244,62,.4);}
+.toast.out{animation:toastOut .28s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px) scale(.75)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(10px) scale(.88)}}
+.toast-err{background:var(--accent2);box-shadow:0 4px 20px rgba(255,79,79,.4);}
+
+/* ─── RESPONSIVO ─── */
+@media(min-width:600px){
+  #loja{grid-template-columns:repeat(3,1fr);}
+  .card img{height:150px;}
+  .menu-item{padding:6px 24px;font-size:11px;}
+  .pix-box{max-width:420px;}
+}
+@media(min-width:960px){
+  body{padding-bottom:0;}
+  .app-shell{padding-left:var(--sidebar);}
+  .sidebar{display:flex;}
+  .menu{display:none;}
+  .page-body{padding-bottom:20px;}
+  #loja{grid-template-columns:repeat(3,1fr);}
+  .toast{bottom:24px;}
+  #detalhe{max-width:740px;margin:0 auto;}
+  #perfil{max-width:720px;margin:0 auto;}
+}
+@media(min-width:1280px){#loja{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">Carregando SensiStore...</div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="auth-hero">
+    <div class="auth-logo">Sensi<span>Store</span></div>
+    <div class="auth-tagline">Sua loja de sensis profissionais</div>
+  </div>
+  <div class="auth-tabs">
+    <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Entrar</div>
+    <div class="auth-tab" id="tab-cadastro" onclick="switchTab('cadastro')">Cadastrar</div>
+  </div>
+  <div id="form-login" class="auth-form">
+    <label class="form-label">E-mail</label>
+    <div class="input-wrap">
+      <input id="login-email" type="email" placeholder="seu@email.com" oninput="validarEmailInput('login-email','login-email-msg')" onblur="validarEmailInput('login-email','login-email-msg',true)" autocomplete="email">
+      <div class="input-msg" id="login-email-msg"></div>
+    </div>
+    <label class="form-label">Senha</label>
+    <input id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn" onclick="fazerLogin()" style="margin-top:20px">Entrar na conta</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">
+      Não tem conta? <span onclick="switchTab('cadastro')" style="color:var(--accent);cursor:pointer;font-weight:600">Cadastre-se</span>
+    </p>
+  </div>
+  <div id="form-cadastro" class="auth-form" style="display:none">
+    <div class="avatar-picker">
+      <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">
+        <span id="avatarEmoji">👤</span>
+        <img id="avatarImgPreview" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%" alt="">
+        <div class="avatar-overlay">📷</div>
+      </div>
+      <span class="avatar-hint">Toque para escolher sua foto</span>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="onAvatarChange(this)">
+    </div>
+    <label class="form-label">Nome de exibição</label>
+    <input id="cad-nome" placeholder="Ex: Jogador Pro">
+    <label class="form-label">E-mail</label>
+    <div class="input-wrap">
+      <input id="cad-email" type="email" placeholder="seu@email.com" oninput="validarEmailInput('cad-email','cad-email-msg')" onblur="validarEmailInput('cad-email','cad-email-msg',true)" autocomplete="email">
+      <div class="input-msg" id="cad-email-msg"></div>
+    </div>
+    <label class="form-label">Senha</label>
+    <div class="input-wrap">
+      <input id="cad-senha" type="password" placeholder="Mínimo 6 caracteres" oninput="validarSenhaInput('cad-senha','cad-senha-msg')">
+      <div class="input-msg" id="cad-senha-msg"></div>
+      <div class="senha-strength"><div class="senha-bar" id="senha-bar"></div></div>
+    </div>
+    <label class="form-label">Confirmar senha</label>
+    <div class="input-wrap">
+      <input id="cad-senha2" type="password" placeholder="Repita a senha" oninput="validarSenha2Input()">
+      <div class="input-msg" id="cad-senha2-msg"></div>
+    </div>
+    <button class="btn" onclick="fazerCadastro()" style="margin-top:20px">Criar conta</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">
+      Já tem conta? <span onclick="switchTab('login')" style="color:var(--accent);cursor:pointer;font-weight:600">Entrar</span>
+    </p>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">Sensi<span>Store</span></div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active" id="sd-home" onclick="voltar();setSideMenu('home')"><span class="s-icon">🏠</span>Home</div>
+      <div class="sidebar-item" id="sd-criar" onclick="abrirAdmin();setSideMenu('criar')"><span class="s-icon">➕</span>Criar Sensi</div>
+      <div class="sidebar-item" id="sd-perfil" onclick="abrirPerfil();setSideMenu('perfil')"><span class="s-icon">👤</span>Perfil</div>
+      <div class="sidebar-item" id="sd-pedidos" onclick="abrirPerfil();setSideMenu('pedidos');setTimeout(function(){abrirTab('pedidos');},150)"><span class="s-icon">📋</span>Pedidos</div>
+      <div class="sidebar-item" id="sd-config" onclick="abrirPerfil();setSideMenu('config');setTimeout(function(){abrirTab('config');},150)"><span class="s-icon">⚙️</span>Configurações</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="abrirPerfil();setSideMenu('perfil')">
+        <div class="sidebar-avatar" id="sidebarAvatar">👤</div>
+        <div style="min-width:0">
+          <div class="sidebar-username" id="sidebarUsername">–</div>
+          <div class="sidebar-useremail" id="sidebarUseremail">Faça login</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <header>
+      <div class="logo">Sensi<span>Store</span></div>
+      <div class="search-wrap">
+        <input class="search" placeholder="Pesquisar sensi..." oninput="pesquisar(this.value)">
+      </div>
+      <div class="header-avatar" id="headerAvatar" onclick="abrirPerfil();setMenu('perfil');setSideMenu('perfil')">👤</div>
+    </header>
+
+    <div class="page-body" id="pageBody">
+      <div class="banner" id="mainBanner">
+        <div class="banner-text" id="bannerText">🔥 Eleve sua gameplay ao próximo nível</div>
+        <div class="banner-badge">NOVO</div>
+      </div>
+
+      <!-- LOJA -->
+      <div id="loja-wrap" class="page">
+        <div class="section-header">
+          <div class="section-title">Disponíveis</div>
+          <div class="section-count" id="count-label"></div>
+        </div>
+        <div id="loja"></div>
+      </div>
+
+      <!-- DETALHE -->
+      <div id="detalhe" class="page">
+        <div class="detail-back" onclick="voltar()">← Voltar</div>
+        <img id="dImg" class="detail-img" src="" alt="">
+        <div class="detail-name" id="dNome"></div>
+        <div class="detail-desc" id="dDesc"></div>
+        <div class="detail-price" id="dPreco"></div>
+        <div class="stars-label">Avalie este produto</div>
+        <div class="stars" id="dStars"></div>
+        <div class="media-badge" id="mediaBadge">⭐ <span id="dMedia">Sem notas ainda</span></div>
+        <div class="divider"></div>
+        <div class="comments-section">
+          <div class="comments-title">Comentários</div>
+          <div id="listaComentarios"></div>
+          <textarea id="coment" placeholder="Deixe seu comentário..."></textarea>
+          <button class="btn" onclick="comentar()">Publicar comentário</button>
+        </div>
+        <div class="divider"></div>
+        <button class="btn" onclick="comprar()">🛒 Comprar agora</button>
+        <button class="btn btn-outline" onclick="abrirVerificar()" style="margin-top:8px">🔍 Já comprei — verificar pedido</button>
+      </div>
+
+      <!-- PERFIL -->
+      <div id="perfil" class="page">
+        <div class="perfil-hero">
+          <div class="perfil-top">
+            <div class="perfil-avatar-wrap">
+              <img class="perfil-avatar" id="perfilAvatar" src="https://i.imgur.com/4Z7b9hG.png" alt="Avatar">
+              <div class="perfil-avatar-edit" title="Editar foto" onclick="abrirTab('config');setTimeout(function(){document.getElementById('anchor-foto').scrollIntoView({behavior:'smooth'});},250)">✏️</div>
+            </div>
+            <div class="perfil-info">
+              <div class="perfil-name" id="perfilNome">–</div>
+              <div class="perfil-email" id="perfilEmail">–</div>
+              <div class="perfil-badge">⚡ Vendedor Ativo</div>
+            </div>
+          </div>
+          <div class="perfil-stats">
+            <div class="stat-card"><div class="stat-value" id="st-prod">0</div><div class="stat-label">Sensis</div></div>
+            <div class="stat-card"><div class="stat-value" id="st-ped">0</div><div class="stat-label">Pedidos</div></div>
+            <div class="stat-card"><div class="stat-value" id="st-aprov">0</div><div class="stat-label">Aprovados</div></div>
+            <div class="stat-card"><div class="stat-value" id="st-nota">–</div><div class="stat-label">Média ⭐</div></div>
+          </div>
+        </div>
+        <div class="perfil-tabs">
+          <div class="perfil-tab active" id="tab-btn-pedidos" onclick="abrirTab('pedidos')">📋 Pedidos</div>
+          <div class="perfil-tab" id="tab-btn-config" onclick="abrirTab('config')">⚙️ Config</div>
+          <div class="perfil-tab" id="tab-btn-conta" onclick="abrirTab('conta')">👤 Conta</div>
+        </div>
+        <div class="perfil-tab-content active" id="tab-pedidos">
+          <div id="listaPedidosPerfil"><p style="color:var(--muted);font-size:13px;text-align:center;padding:30px 0">Nenhum pedido ainda.</p></div>
+        </div>
+        <div class="perfil-tab-content" id="tab-config">
+          <div class="config-section">
+            <div class="config-section-title">🤖 Automação</div>
+            <div class="config-item">
+              <div class="config-item-left"><div class="config-icon">✅</div><div><div class="config-label">Aceitar automaticamente</div><div class="config-desc">Libera o link assim que o comprador confirmar</div></div></div>
+              <label class="toggle"><input type="checkbox" id="cfg-auto" onchange="salvarConfig()"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-section-title">🛒 Loja</div>
+            <div class="config-item">
+              <div class="config-item-left"><div class="config-icon">🔒</div><div><div class="config-label">Exigir login para comprar</div><div class="config-desc">Compradores precisam ter conta</div></div></div>
+              <label class="toggle"><input type="checkbox" id="cfg-logincompra" onchange="salvarConfig()" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="config-item">
+              <div class="config-item-left"><div class="config-icon">💬</div><div><div class="config-label">Comentários públicos</div><div class="config-desc">Visitantes podem comentar</div></div></div>
+              <label class="toggle"><input type="checkbox" id="cfg-coment" onchange="salvarConfig()" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="config-item">
+              <div class="config-item-left"><div class="config-icon">⭐</div><div><div class="config-label">Avaliações ativadas</div><div class="config-desc">Clientes podem avaliar produtos</div></div></div>
+              <label class="toggle"><input type="checkbox" id="cfg-aval" onchange="salvarConfig()" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-section-title">🎨 Aparência</div>
+            <div class="config-item" style="flex-direction:column;align-items:flex-start;gap:10px">
+              <div class="config-item-left"><div class="config-icon">📢</div><div><div class="config-label">Texto do banner</div><div class="config-desc">Mensagem no topo da vitrine</div></div></div>
+              <div class="inline-row" style="width:100%">
+                <input id="cfg-banner" placeholder="🔥 Os melhores sensis aqui!" style="margin-top:0">
+                <button class="btn btn-sm" onclick="salvarBanner()">Salvar</button>
+              </div>
+            </div>
+          </div>
+          <div class="config-section" id="anchor-foto">
+            <div class="config-section-title">📷 Foto do perfil</div>
+            <div class="avatar-change-box" onclick="document.getElementById('avatarEditInput').click()">
+              <img class="avatar-change-preview" id="avatarChangePreview" src="https://i.imgur.com/4Z7b9hG.png" alt="">
+              <div class="avatar-change-hint">Toque para trocar a foto</div>
+              <div class="avatar-change-hint" style="margin-top:4px;color:rgba(200,244,62,.5)">JPG, PNG • máx 2MB</div>
+            </div>
+            <input type="file" id="avatarEditInput" accept="image/*" style="display:none" onchange="aplicarNovaFoto(this)">
+            <button class="btn" style="margin-top:10px" onclick="document.getElementById('avatarEditInput').click()">📷 Escolher nova foto</button>
+          </div>
+        </div>
+        <div class="perfil-tab-content" id="tab-conta">
+          <div class="config-section">
+            <div class="config-section-title">✏️ Editar perfil</div>
+            <label class="form-label">Nome de exibição</label>
+            <div class="inline-row"><input id="edit-nome" placeholder="Seu nome" style="margin-top:0"><button class="btn btn-sm" onclick="salvarNome()">Salvar</button></div>
+            <label class="form-label">E-mail</label>
+            <input id="edit-email" readonly style="opacity:.5;cursor:not-allowed">
+            <label class="form-label">Nova senha</label>
+            <input id="edit-senha" type="password" placeholder="Deixe em branco para manter">
+            <label class="form-label">Confirmar nova senha</label>
+            <input id="edit-senha2" type="password" placeholder="Repita a nova senha">
+            <button class="btn btn-dark" onclick="salvarSenha()" style="margin-top:12px">🔐 Alterar senha</button>
+          </div>
+          <div class="config-section">
+            <div class="config-section-title">⚠️ Zona de perigo</div>
+            <div class="config-item" style="border-color:rgba(255,79,79,.2)">
+              <div class="config-item-left"><div class="config-icon" style="background:rgba(255,79,79,.1)">🗑️</div><div><div class="config-label">Apagar meus produtos</div><div class="config-desc">Remove seus sensis permanentemente</div></div></div>
+              <button class="btn btn-danger btn-sm" onclick="apagarProdutos()">Apagar</button>
+            </div>
+            <button class="btn btn-danger" onclick="logout()" style="margin-top:12px">🚪 Sair da conta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN (CRIAR) — organizado em cards -->
+      <div id="admin">
+        <div class="admin-inner">
+          <div class="admin-back" onclick="voltar()">← Voltar</div>
+          <div class="admin-title">Criar Sensi</div>
+          <div class="admin-sub">Preencha as informações do produto</div>
+
+          <!-- CARD 1: Informações básicas -->
+          <div class="form-card">
+            <div class="form-card-title">📦 Informações básicas</div>
+            <label class="form-label">Nome do produto *</label>
+            <input id="nome" placeholder="Ex: Sensi Pro Max">
+            <label class="form-label">Descrição</label>
+            <textarea id="desc" placeholder="Descreva o seu sensi, o que ele oferece, configurações..."></textarea>
+            <label class="form-label">Preço (R$) *</label>
+            <input id="preco" type="number" placeholder="0,00" min="0" step="0.01">
+          </div>
+
+          <!-- CARD 2: Imagem -->
+          <div class="form-card">
+            <div class="form-card-title">🖼️ Imagem do produto</div>
+            <div class="img-picker-btn" onclick="document.getElementById('imgGaleria').click()">
+              <span>📁</span><span id="imgPickerLabel">Escolher da galeria...</span>
+            </div>
+            <input type="file" id="imgGaleria" accept="image/*" style="display:none" onchange="onImgGaleriaChange(this)">
+            <div class="img-preview-box" id="imgPreviewBox" style="display:none">
+              <img id="imgPreviewThumb" src="" alt="">
+              <button class="remove-img" onclick="removerImg()">✕</button>
+            </div>
+            <div class="img-or">ou</div>
+            <input id="img" placeholder="Cole uma URL de imagem (https://...)">
+          </div>
+
+          <!-- CARD 3: Pagamento -->
+          <div class="form-card">
+            <div class="form-card-title">💰 Pagamento</div>
+            <label class="form-label">Chave Pix *</label>
+            <input id="pix-chave" placeholder="CPF, e-mail, celular ou chave aleatória">
+            <label class="form-label">E-mail de contato</label>
+            <div class="input-wrap">
+              <input id="email-produto" type="email" placeholder="contato@email.com" oninput="validarEmailInput('email-produto','email-produto-msg')" onblur="validarEmailInput('email-produto','email-produto-msg',true)">
+              <div class="input-msg" id="email-produto-msg"></div>
+            </div>
+          </div>
+
+          <!-- CARD 4: Entrega -->
+          <div class="form-card">
+            <div class="form-card-title">🚀 Entrega</div>
+            <label class="form-label">Link de entrega</label>
+            <input id="link-entrega" type="url" placeholder="https://drive.google.com/... ou t.me/...">
+            <div class="info-box" style="margin-top:10px">
+              🔒 O link só é liberado após aprovação do pagamento.<br>
+              ✅ Se "Aceitar automaticamente" estiver ativo, libera na hora.
+            </div>
+          </div>
+
+          <button class="btn" id="btnCriar" onclick="criarSensi()" style="margin-top:4px">✓ Publicar produto</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MENU BOTTOM -->
+<div class="menu">
+  <div class="menu-item active" id="menu-home" onclick="voltar();setMenu('home')"><div class="menu-icon">🏠</div>Home</div>
+  <div class="menu-item" id="menu-criar" onclick="abrirAdmin();setMenu('criar')"><div class="menu-icon">➕</div>Criar</div>
+  <div class="menu-item" id="menu-pedidos" onclick="abrirPerfil();setMenu('pedidos');abrirTab('pedidos')"><div class="menu-icon">📋</div>Pedidos</div>
+  <div class="menu-item" id="menu-perfil" onclick="abrirPerfil();setMenu('perfil')"><div class="menu-icon">👤</div>Perfil</div>
+</div>
+
+<!-- PIX MODAL -->
+<div id="pix" class="pix">
+  <div class="pix-box" id="pix-step1">
+    <span class="pix-icon">💸</span>
+    <div class="pix-title">Pagamento via Pix</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px">Transfira exatamente:</p>
+    <div class="pix-valor-destaque" id="pixValorLabel">R$ 0,00</div>
+    <div class="pix-step-label">Chave Pix do vendedor</div>
+    <div class="pix-key" id="pixChaveDisplay">-</div>
+    <button class="btn" onclick="copiarPix()">📋 Copiar chave Pix</button>
+    <div class="pix-divider"></div>
+    <button class="btn btn-dark" onclick="irParaPasso2()">Já paguei → Enviar comprovante</button>
+    <button class="btn btn-outline" onclick="fecharPix()" style="margin-top:8px">Cancelar</button>
+  </div>
+  <div class="pix-box" id="pix-step2" style="display:none">
+    <span class="pix-icon">🧾</span>
+    <div class="pix-title">Comprovante</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Envie ao vendedor com este código:</p>
+    <div class="pix-code-wrap">
+      <div class="pix-step-label" style="color:#6a9a30">Seu código de pedido</div>
+      <div class="pix-code" id="pixCodigo">-</div>
+      <div class="pix-copy-code" onclick="copiarCodigo()">Copiar código</div>
+    </div>
+    <div class="pix-info-box">
+      <div class="pix-info-row">💰 <span>Valor: <strong id="pixValorInfo" style="color:var(--accent)">-</strong></span></div>
+      <div class="pix-info-row">🔑 <span>Chave: <strong id="pixChaveInfo">-</strong></span></div>
+      <div class="pix-info-row">📧 <span>Vendedor: <strong id="pixEmailInfo">-</strong></span></div>
+    </div>
+    <div class="antifraude-box">🔒 O vendedor verifica manualmente — ninguém acessa sem aprovação.</div>
+    <button class="btn" onclick="finalizarPedido()" style="margin-top:14px">✅ Confirmar envio</button>
+    <button class="btn btn-outline" onclick="mostrarPasso(1)" style="margin-top:8px">← Voltar</button>
+  </div>
+  <div class="pix-box" id="pix-step3" style="display:none">
+    <span class="pix-success-icon" id="step3Icon">⏳</span>
+    <div class="pix-title" id="step3Title">Aguardando aprovação</div>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 14px" id="step3Desc">Pedido registrado!</p>
+    <div class="pix-code-wrap">
+      <div class="pix-step-label" style="color:#6a9a30">Guarde seu código</div>
+      <div class="pix-code" id="pixCodigoFinal">-</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Quando aprovado, <span id="linkVerificar" style="color:var(--accent);cursor:pointer;font-weight:600">clique aqui para verificar.</span></p>
+    <button class="btn" id="btnAcessarProduto" style="margin-top:14px;display:none">🚀 Acessar produto</button>
+    <button class="btn btn-outline" onclick="fecharPix()" style="margin-top:8px">Fechar</button>
+  </div>
+  <div class="pix-box" id="pix-step4" style="display:none">
+    <span class="pix-icon">🔍</span>
+    <div class="pix-title">Verificar pedido</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Digite o código do seu pedido.</p>
+    <input id="codigoVerif" placeholder="SS-XXXX-XXXX-XXXX" style="text-transform:uppercase;font-family:monospace;text-align:center;font-size:16px;letter-spacing:2px">
+    <div id="verificResult" style="margin-top:12px"></div>
+    <button class="btn" onclick="verificarPedido()" style="margin-top:10px">Verificar</button>
+    <button class="btn btn-outline" onclick="fecharPix()" style="margin-top:8px">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  JSONBIN — banco online compartilhado
+// ════════════════════════════════════════
+var API_KEY = '$2a$10$F/BB/20pmma0GgNnKyeFdOQ86dlirEPWqQkb514.b0in4XHPOVczy';
+var BASE    = 'https://api.jsonbin.io/v3/b';
+var BINS = { produtos: null, pedidos: null, usuarios: null };
+
+// IDs dos bins ficam no localStorage para reutilizar entre sessões
+function getBinId(name){ return localStorage.getItem('bin_'+name); }
+function setBinId(name,id){ localStorage.setItem('bin_'+name,id); }
+
+async function binGet(name){
+  var id = getBinId(name);
+  if(!id) return [];
+  try{
+    var r = await fetch(BASE+'/'+id+'/latest',{headers:{'X-Master-Key':API_KEY}});
+    var j = await r.json();
+    return j.record || [];
+  }catch(e){ return []; }
+}
+
+async function binSet(name, data){
+  var id = getBinId(name);
+  if(!id){
+    // Cria bin novo
+    var r = await fetch(BASE,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Master-Key':API_KEY,'X-Bin-Name':'sensistore_'+name,'X-Bin-Private':'false'},
+      body: JSON.stringify(data)
+    });
+    var j = await r.json();
+    id = j.metadata && j.metadata.id;
+    if(id) setBinId(name, id);
+    return;
+  }
+  await fetch(BASE+'/'+id,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},
+    body: JSON.stringify(data)
+  });
+}
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+var produtos     = [];
+var pedidos      = [];
+var usuarios     = [];
+var usuarioAtual = JSON.parse(localStorage.getItem('usuario') || 'null');
+var cfg          = JSON.parse(localStorage.getItem('sensi_cfg') || '{}');
+var atual        = null;
+var imgGaleriaB64 = null;
+var avatarB64     = null;
+var codigoPedido  = '';
+var syncTimer     = null;
+
+function cfgDef(k,v){ if(cfg[k]===undefined) cfg[k]=v; }
+cfgDef('auto',false); cfgDef('logincompra',true);
+cfgDef('coment',true); cfgDef('aval',true);
+cfgDef('banner','🔥 Eleve sua gameplay ao próximo nível');
+
+document.getElementById('linkVerificar').addEventListener('click', function(){ mostrarPasso(4); });
+
+// ════════════════════════════════════════
+//  SINCRONIZAÇÃO ONLINE
+// ════════════════════════════════════════
+function loading(show, txt){
+  document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+  if(txt) document.getElementById('loadingText').textContent = txt;
+}
+
+async function carregarTudo(){
+  loading(true,'Carregando produtos...');
+  try{
+    produtos  = await binGet('produtos')  || [];
+    pedidos   = await binGet('pedidos')   || [];
+    usuarios  = await binGet('usuarios')  || [];
+  }catch(e){ toast('⚠️ Erro ao carregar dados online'); }
+  loading(false);
+  render(produtos);
+  atualizarBannerSalvo();
+  // sincroniza a cada 20s para mostrar novos produtos em tempo real
+  if(syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(async function(){
+    var novos = await binGet('produtos') || [];
+    // só re-renderiza se algo mudou
+    if(JSON.stringify(novos) !== JSON.stringify(produtos)){
+      produtos = novos;
+      var q = document.querySelector('.search');
+      if(q && q.value) pesquisar(q.value);
+      else render(produtos);
+    }
+  }, 20000);
+}
+
+async function salvarProdutos(){ await binSet('produtos', produtos); }
+async function salvarPedidos(){  await binSet('pedidos',  pedidos);  }
+async function salvarUsuarios(){ await binSet('usuarios', usuarios); }
+
+// ════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════
+function esc(s){ return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'):''; }
+
+function toast(msg, err){
+  var t = document.createElement('div');
+  t.className = 'toast' + (err?' toast-err':'');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ t.remove(); }, 320); }, 2200);
+}
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest('.btn'); if(!b) return;
+  var r = document.createElement('span'); r.className = 'ripple';
+  var rect = b.getBoundingClientRect(); var sz = Math.max(rect.width, rect.height);
+  r.style.cssText = 'width:'+sz+'px;height:'+sz+'px;left:'+(e.clientX-rect.left-sz/2)+'px;top:'+(e.clientY-rect.top-sz/2)+'px';
+  b.appendChild(r); setTimeout(function(){ r.remove(); }, 700);
+});
+
+// ════════════════════════════════════════
+//  VALIDAÇÃO DE E-MAIL
+// ════════════════════════════════════════
+var BLOQUEADOS=['tempmail','guerrillamail','mailinator','yopmail','trashmail',
+  'throwam','sharklasers','spam4','maildrop','fakeinbox','dispostable',
+  'mintemail','tempr.email','spamfree','discard.email','deadaddress'];
+
+function emailValido(email){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return {ok:false,msg:'Formato inválido. Use: nome@dominio.com'};
+  if(/[áàâãéèêíïóôõöúüç\s]/.test(email)) return {ok:false,msg:'E-mail não pode ter acentos ou espaços'};
+  var tld = email.split('.').pop();
+  if(tld.length < 2) return {ok:false,msg:'Domínio inválido'};
+  var dominio = email.split('@')[1].toLowerCase();
+  if(BLOQUEADOS.some(function(b){ return dominio.includes(b); })) return {ok:false,msg:'E-mails temporários não são permitidos'};
+  if(!dominio.includes('.')) return {ok:false,msg:'Domínio inválido'};
+  if((email.match(/@/g)||[]).length > 1) return {ok:false,msg:'E-mail inválido'};
+  var typos = {'gmai':'gmail','gmial':'gmail','gmali':'gmail','hotmai':'hotmail','outlok':'outlook','yahooo':'yahoo'};
+  var base = dominio.split('.').slice(0,-1).join('.');
+  if(typos[base]) return {ok:false,msg:'Você quis dizer @'+typos[base]+'.com?'};
+  return {ok:true,msg:'✓ E-mail válido'};
+}
+
+function setInputMsg(msgId,inputId,tipo,texto){
+  var m = document.getElementById(msgId); var i = document.getElementById(inputId);
+  if(!m||!i) return;
+  m.textContent = texto; m.className = 'input-msg '+(tipo||'');
+  i.classList.remove('v-valid','v-invalid');
+  if(tipo==='ok') i.classList.add('v-valid');
+  if(tipo==='err') i.classList.add('v-invalid');
+  var icon = i.parentNode.querySelector('.input-status');
+  if(!icon){ icon=document.createElement('span'); icon.className='input-status'; i.parentNode.appendChild(icon); }
+  icon.textContent = tipo==='ok'?'✅':tipo==='err'?'❌':tipo==='warn'?'⚠️':'';
+}
+
+function validarEmailInput(inputId,msgId,blur){
+  var val = document.getElementById(inputId).value.trim();
+  if(!val){ setInputMsg(msgId,inputId,'',''); return false; }
+  var r = emailValido(val);
+  if(r.ok){ setInputMsg(msgId,inputId,'ok',r.msg); }
+  else if(blur||val.length>6){ setInputMsg(msgId,inputId,'err',r.msg); }
+  return r.ok;
+}
+
+function validarSenhaInput(inputId,msgId){
+  var val = document.getElementById(inputId).value;
+  var bar = document.getElementById('senha-bar');
+  if(!val){ setInputMsg(msgId,inputId,'',''); if(bar) bar.className='senha-bar'; return false; }
+  var f=0;
+  if(val.length>=6)f++; if(val.length>=10)f++;
+  if(/[A-Z]/.test(val))f++; if(/[0-9]/.test(val))f++; if(/[^A-Za-z0-9]/.test(val))f++;
+  var cl=['','fraca','media','boa','forte','forte'][Math.min(f,5)];
+  var lb=['','Fraca','Média','Boa','Forte','Muito forte'][Math.min(f,5)];
+  if(bar) bar.className = 'senha-bar '+cl;
+  if(val.length<6){ setInputMsg(msgId,inputId,'err','Mínimo 6 caracteres ('+val.length+'/6)'); return false; }
+  setInputMsg(msgId,inputId,f>=3?'ok':'warn','Força: '+lb);
+  return true;
+}
+
+function validarSenha2Input(){
+  var s1=document.getElementById('cad-senha').value;
+  var s2=document.getElementById('cad-senha2').value;
+  if(!s2){ setInputMsg('cad-senha2-msg','cad-senha2','',''); return; }
+  if(s1===s2) setInputMsg('cad-senha2-msg','cad-senha2','ok','✓ Senhas conferem');
+  else setInputMsg('cad-senha2-msg','cad-senha2','err','Senhas não conferem');
+}
+
+// ════════════════════════════════════════
+//  MENUS
+// ════════════════════════════════════════
+function setMenu(id){
+  document.querySelectorAll('.menu-item').forEach(function(m){ m.classList.remove('active'); });
+  var el = document.getElementById('menu-'+id); if(el) el.classList.add('active');
+}
+function setSideMenu(id){
+  document.querySelectorAll('.sidebar-item').forEach(function(m){ m.classList.remove('active'); });
+  var el = document.getElementById('sd-'+id); if(el) el.classList.add('active');
+}
+
+function abrirTab(id){
+  document.querySelectorAll('.perfil-tab-content').forEach(function(el){ el.classList.remove('active'); });
+  document.querySelectorAll('.perfil-tab').forEach(function(el){ el.classList.remove('active'); });
+  var c = document.getElementById('tab-'+id); if(c) c.classList.add('active');
+  var b = document.getElementById('tab-btn-'+id); if(b) b.classList.add('active');
+  if(id==='pedidos') carregarPedidosPerfil();
+}
+
+function switchTab(tab){
+  document.getElementById('form-login').style.display    = tab==='login'    ? 'block':'none';
+  document.getElementById('form-cadastro').style.display = tab==='cadastro' ? 'block':'none';
+  document.getElementById('tab-login').classList.toggle('active',    tab==='login');
+  document.getElementById('tab-cadastro').classList.toggle('active', tab==='cadastro');
+  ['login-email-msg','cad-email-msg','cad-senha-msg','cad-senha2-msg'].forEach(function(id){
+    var el=document.getElementById(id); if(el){el.textContent='';el.className='input-msg';}
+  });
+  ['login-email','cad-email','cad-senha','cad-senha2'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.remove('v-valid','v-invalid');
+  });
+  var bar=document.getElementById('senha-bar'); if(bar) bar.className='senha-bar';
+}
+
+// ════════════════════════════════════════
+//  AUTH — online
+// ════════════════════════════════════════
+function onAvatarChange(input){
+  if(!input.files[0]) return;
+  var r = new FileReader(); r.onload = function(e){
+    avatarB64 = e.target.result;
+    var p = document.getElementById('avatarImgPreview'); p.src=avatarB64; p.style.display='block';
+    document.getElementById('avatarEmoji').style.display='none';
+  }; r.readAsDataURL(input.files[0]);
+}
+
+async function fazerCadastro(){
+  var nome  = document.getElementById('cad-nome').value.trim();
+  var email = document.getElementById('cad-email').value.trim().toLowerCase();
+  var senha = document.getElementById('cad-senha').value;
+  var senha2= document.getElementById('cad-senha2').value;
+  if(!nome){ toast('⚠️ Informe seu nome!'); return; }
+  if(!email){ toast('⚠️ Informe seu e-mail!'); return; }
+  var ev = emailValido(email);
+  if(!ev.ok){ setInputMsg('cad-email-msg','cad-email','err',ev.msg); toast('❌ '+ev.msg,true); return; }
+  if(!senha||senha.length<6){ toast('⚠️ Senha mínima 6 caracteres!'); return; }
+  if(senha!==senha2){ toast('❌ Senhas não conferem!',true); return; }
+  loading(true,'Criando conta...');
+  // recarrega usuários do servidor para checar duplicatas
+  usuarios = await binGet('usuarios') || [];
+  if(usuarios.find(function(u){ return u.email===email; })){
+    loading(false);
+    setInputMsg('cad-email-msg','cad-email','err','Este e-mail já está cadastrado');
+    toast('⚠️ E-mail já cadastrado!',true); return;
+  }
+  // avatar muito grande pode causar problema — reduz
+  var av = avatarB64;
+  if(av && av.length > 80000){ av = await resizeAvatar(av, 200); }
+  var conta = {id:'u_'+Date.now(), nome:nome, email:email, senha:senha, avatar:av||null};
+  usuarios.push(conta);
+  await salvarUsuarios();
+  usuarioAtual = conta;
+  localStorage.setItem('usuario', JSON.stringify(usuarioAtual));
+  loading(false);
+  toast('✅ Conta criada! Bem-vindo, '+nome+'!');
+  fecharAuth();
+}
+
+async function fazerLogin(){
+  var email = document.getElementById('login-email').value.trim().toLowerCase();
+  var senha = document.getElementById('login-senha').value;
+  if(!email){ toast('⚠️ Informe seu e-mail!'); return; }
+  if(!senha){ toast('⚠️ Informe sua senha!'); return; }
+  var ev = emailValido(email);
+  if(!ev.ok){ setInputMsg('login-email-msg','login-email','err',ev.msg); toast('❌ '+ev.msg,true); return; }
+  loading(true,'Entrando...');
+  usuarios = await binGet('usuarios') || [];
+  var conta = usuarios.find(function(u){ return u.email===email && u.senha===senha; });
+  loading(false);
+  if(!conta){
+    var existe = usuarios.find(function(u){ return u.email===email; });
+    if(existe){ toast('❌ Senha incorreta!',true); }
+    else{ setInputMsg('login-email-msg','login-email','err','E-mail não cadastrado'); toast('❌ E-mail não cadastrado!',true); }
+    return;
+  }
+  usuarioAtual = conta;
+  localStorage.setItem('usuario', JSON.stringify(usuarioAtual));
+  toast('👋 Bem-vindo, '+conta.nome+'!');
+  fecharAuth();
+}
+
+function fecharAuth(){ document.getElementById('auth').style.display='none'; syncUI(); }
+
+function logout(){
+  usuarioAtual=null; localStorage.removeItem('usuario'); syncUI();
+  document.getElementById('auth').style.display='block';
+  toast('👋 Até logo!'); voltar();
+}
+
+function syncUI(){
+  var ha = document.getElementById('headerAvatar');
+  var sa = document.getElementById('sidebarAvatar');
+  if(usuarioAtual && usuarioAtual.avatar){
+    ha.innerHTML = '<img src="'+usuarioAtual.avatar+'" alt="">';
+    sa.innerHTML = '<img src="'+usuarioAtual.avatar+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+  } else { ha.textContent='👤'; sa.textContent='👤'; }
+  document.getElementById('sidebarUsername').textContent  = usuarioAtual ? usuarioAtual.nome  : '–';
+  document.getElementById('sidebarUseremail').textContent = usuarioAtual ? usuarioAtual.email : 'Faça login';
+}
+
+// ════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════
+function carregarConfig(){
+  ['auto','logincompra','coment','aval'].forEach(function(k){
+    var el = document.getElementById('cfg-'+k); if(el) el.checked = !!cfg[k];
+  });
+  var bi = document.getElementById('cfg-banner'); if(bi) bi.value = cfg['banner']||'';
+}
+function salvarConfig(){
+  ['auto','logincompra','coment','aval'].forEach(function(k){
+    var el = document.getElementById('cfg-'+k); if(el) cfg[k] = el.checked;
+  });
+  localStorage.setItem('sensi_cfg', JSON.stringify(cfg)); toast('⚙️ Configuração salva!');
+}
+function salvarBanner(){
+  var v = document.getElementById('cfg-banner').value.trim();
+  cfg['banner'] = v || '🔥 Eleve sua gameplay ao próximo nível';
+  localStorage.setItem('sensi_cfg', JSON.stringify(cfg));
+  document.getElementById('bannerText').textContent = cfg['banner'];
+  toast('✅ Banner atualizado!');
+}
+function atualizarBannerSalvo(){ document.getElementById('bannerText').textContent = cfg['banner']; }
+
+// ════════════════════════════════════════
+//  FOTO / PERFIL
+// ════════════════════════════════════════
+function resizeAvatar(dataUrl, maxPx){
+  return new Promise(function(resolve){
+    var img = new Image(); img.onload = function(){
+      var canvas = document.createElement('canvas');
+      var ratio = Math.min(maxPx/img.width, maxPx/img.height);
+      canvas.width = img.width*ratio; canvas.height = img.height*ratio;
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      resolve(canvas.toDataURL('image/jpeg',0.7));
+    }; img.src = dataUrl;
+  });
+}
+
+async function aplicarNovaFoto(input){
+  if(!input.files[0]) return;
+  if(input.files[0].size > 2*1024*1024){ toast('⚠️ Foto muito grande! Máx 2MB.',true); return; }
+  var r = new FileReader(); r.onload = async function(e){
+    var src = await resizeAvatar(e.target.result, 200);
+    if(usuarioAtual){
+      usuarioAtual.avatar = src;
+      localStorage.setItem('usuario', JSON.stringify(usuarioAtual));
+      loading(true,'Salvando foto...');
+      usuarios = await binGet('usuarios') || [];
+      usuarios = usuarios.map(function(u){ return u.id===usuarioAtual.id ? usuarioAtual : u; });
+      await salvarUsuarios();
+      loading(false);
+    }
+    document.getElementById('perfilAvatar').src = src;
+    document.getElementById('avatarChangePreview').src = src;
+    syncUI(); toast('✅ Foto atualizada!');
+  }; r.readAsDataURL(input.files[0]);
+}
+
+async function salvarNome(){
+  var novo = document.getElementById('edit-nome').value.trim();
+  if(!novo){ toast('⚠️ Digite um nome!'); return; }
+  if(!usuarioAtual) return;
+  usuarioAtual.nome = novo;
+  localStorage.setItem('usuario', JSON.stringify(usuarioAtual));
+  loading(true,'Salvando...');
+  usuarios = await binGet('usuarios') || [];
+  usuarios = usuarios.map(function(u){ return u.id===usuarioAtual.id ? usuarioAtual : u; });
+  await salvarUsuarios();
+  loading(false);
+  document.getElementById('perfilNome').textContent = novo; syncUI(); toast('✅ Nome atualizado!');
+}
+
+async function salvarSenha(){
+  var s1 = document.getElementById('edit-senha').value;
+  var s2 = document.getElementById('edit-senha2').value;
+  if(!s1){ toast('⚠️ Digite a nova senha!'); return; }
+  if(s1.length<6){ toast('⚠️ Mínimo 6 caracteres!'); return; }
+  if(s1!==s2){ toast('❌ Senhas não conferem!',true); return; }
+  if(!usuarioAtual) return;
+  usuarioAtual.senha = s1;
+  localStorage.setItem('usuario', JSON.stringify(usuarioAtual));
+  loading(true,'Salvando...');
+  usuarios = await binGet('usuarios') || [];
+  usuarios = usuarios.map(function(u){ return u.id===usuarioAtual.id ? usuarioAtual : u; });
+  await salvarUsuarios();
+  loading(false);
+  document.getElementById('edit-senha').value=''; document.getElementById('edit-senha2').value='';
+  toast('🔐 Senha alterada!');
+}
+
+// ════════════════════════════════════════
+//  GALERIA
+// ════════════════════════════════════════
+function onImgGaleriaChange(input){
+  if(!input.files[0]) return;
+  var r = new FileReader(); r.onload = function(e){
+    imgGaleriaB64 = e.target.result;
+    document.getElementById('imgPreviewThumb').src = imgGaleriaB64;
+    document.getElementById('imgPreviewBox').style.display = 'block';
+    document.getElementById('imgPickerLabel').textContent = '✅ '+input.files[0].name;
+    document.getElementById('img').value = '';
+  }; r.readAsDataURL(input.files[0]);
+}
+function removerImg(){
+  imgGaleriaB64=null;
+  document.getElementById('imgGaleria').value='';
+  document.getElementById('imgPreviewBox').style.display='none';
+  document.getElementById('imgPickerLabel').textContent='Escolher da galeria...';
+}
+
+// ════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════
+function render(lista){
+  var loja = document.getElementById('loja');
+  document.getElementById('count-label').textContent = lista.length+' produto'+(lista.length!==1?'s':'');
+  if(!lista.length){
+    loja.style.cssText = 'display:grid;grid-template-columns:1fr';
+    loja.innerHTML = '<div class="empty-state"><span class="empty-state-icon">🎮</span><div class="empty-state-title">Nenhum produto ainda</div><div class="empty-state-sub">Seja o primeiro! Clique em ➕</div></div>';
+    return;
+  }
+  loja.style.cssText = '';
+  var tags = ['NOVO','POPULAR','DESTAQUE','TOP','HOT'];
+  loja.innerHTML = lista.map(function(p,i){
+    return '<div class="card" onclick="abrirDetalhe(\''+p.id+'\')" style="animation-delay:'+(i*0.06)+'s">'+
+      '<div class="card-img-wrap">'+
+        '<img src="'+(p.img?esc(p.img):'')+'" onerror="this.src=\'https://placehold.co/400x200/1e1e1e/c8f43e?text=SENSI\'" alt="">'+
+        '<span class="card-tag">'+tags[i%tags.length]+'</span>'+
+      '</div>'+
+      '<div class="card-body">'+
+        '<div class="card-name">'+esc(p.nome)+'</div>'+
+        '<div class="card-desc">'+esc(p.desc)+'</div>'+
+        '<div class="card-footer">'+
+          '<div class="price">R$ '+parseFloat(p.preco).toFixed(2).replace('.',',')+'</div>'+
+          '<button class="card-buy" onclick="event.stopPropagation();comprarById(\''+p.id+'\')">+</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function pesquisar(t){
+  render(produtos.filter(function(p){ return p.nome.toLowerCase().includes(t.toLowerCase()); }));
+}
+
+// ════════════════════════════════════════
+//  NAVEGAÇÃO
+// ════════════════════════════════════════
+function trocar(t){
+  ['loja-wrap','detalhe','perfil','admin'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.style.display='none';
+  });
+  var target = document.getElementById(t); if(!target) return;
+  target.style.display='block';
+  target.classList.remove('page'); void target.offsetWidth; target.classList.add('page');
+  document.getElementById('mainBanner').style.display = t==='loja-wrap' ? '' : 'none';
+  document.getElementById('pageBody').scrollTop = 0;
+}
+
+function voltar(){ trocar('loja-wrap'); setMenu('home'); setSideMenu('home'); }
+
+function abrirPerfil(){
+  trocar('perfil'); setSideMenu('perfil'); setMenu('perfil');
+  var meusPedidos = pedidos.filter(function(p){
+    return produtos.some(function(pr){ return pr.id===p.produtoId && pr.donoId===usuarioAtual.id; });
+  });
+  var meusProd = produtos.filter(function(p){ return p.donoId === (usuarioAtual&&usuarioAtual.id); });
+  var aprov = meusPedidos.filter(function(p){ return p.status==='aprovado'; });
+  document.getElementById('st-prod').textContent   = meusProd.length;
+  document.getElementById('st-ped').textContent    = meusPedidos.length;
+  document.getElementById('st-aprov').textContent  = aprov.length;
+  var tot=0,cnt=0;
+  meusProd.forEach(function(p){ if(p.avaliacoes) p.avaliacoes.forEach(function(a){ tot+=a;cnt++; }); });
+  document.getElementById('st-nota').textContent = cnt>0?(tot/cnt).toFixed(1):'–';
+  if(usuarioAtual){
+    document.getElementById('perfilNome').textContent  = usuarioAtual.nome;
+    document.getElementById('perfilEmail').textContent = usuarioAtual.email;
+    if(usuarioAtual.avatar){
+      document.getElementById('perfilAvatar').src        = usuarioAtual.avatar;
+      document.getElementById('avatarChangePreview').src = usuarioAtual.avatar;
+    }
+    document.getElementById('edit-nome').value  = usuarioAtual.nome;
+    document.getElementById('edit-email').value = usuarioAtual.email;
+  }
+  carregarConfig();
+  carregarPedidosPerfil();
+}
+
+function abrirAdmin(){
+  if(!usuarioAtual){
+    toast('⚠️ Faça login para criar!');
+    document.getElementById('auth').style.display='block';
+    switchTab('login'); return;
+  }
+  trocar('admin'); setSideMenu('criar'); setMenu('criar');
+}
+
+// ════════════════════════════════════════
+//  CRIAR PRODUTO — salva online
+// ════════════════════════════════════════
+async function criarSensi(){
+  var nome     = document.getElementById('nome').value.trim();
+  var desc     = document.getElementById('desc').value.trim();
+  var preco    = parseFloat(document.getElementById('preco').value);
+  var pixChave = document.getElementById('pix-chave').value.trim();
+  var emailP   = document.getElementById('email-produto').value.trim().toLowerCase();
+  var imgUrl   = document.getElementById('img').value.trim();
+  var linkEnt  = document.getElementById('link-entrega').value.trim();
+
+  if(!nome)     { toast('⚠️ Informe o nome!');         return; }
+  if(!preco||preco<=0){ toast('⚠️ Informe o preço!');  return; }
+  if(!pixChave) { toast('⚠️ Informe sua chave Pix!');  return; }
+  if(emailP){
+    var ev = emailValido(emailP);
+    if(!ev.ok){ setInputMsg('email-produto-msg','email-produto','err',ev.msg); toast('❌ '+ev.msg,true); return; }
+  }
+
+  var imgFinal = imgGaleriaB64 || imgUrl || '';
+  // reduz imagem se vier da galeria
+  if(imgGaleriaB64){ imgFinal = await resizeAvatar(imgGaleriaB64, 600); }
+
+  var btn = document.getElementById('btnCriar');
+  btn.disabled = true; btn.textContent = '⏳ Publicando...';
+  loading(true,'Publicando produto...');
+
+  var p = {
+    id: 'p_'+Date.now(),
+    donoId: usuarioAtual.id,
+    donoNome: usuarioAtual.nome,
+    nome: nome, img: imgFinal, email: emailP, desc: desc,
+    preco: preco.toFixed(2), pixChave: pixChave, linkEntrega: linkEnt,
+    avaliacoes: [], comentarios: [],
+    criadoEm: new Date().toISOString()
+  };
+
+  // recarrega lista antes de salvar para não perder dados de outro usuário
+  produtos = await binGet('produtos') || [];
+  produtos.push(p);
+  await salvarProdutos();
+  loading(false);
+
+  btn.disabled=false; btn.textContent='✓ Publicar produto';
+  ['nome','desc','preco','pix-chave','email-produto','img','link-entrega'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value='';
+  });
+  removerImg();
+  render(produtos);
+  voltar();
+  toast('✅ Produto publicado! Já aparece para todo mundo 🎉');
+}
+
+// ════════════════════════════════════════
+//  DETALHE
+// ════════════════════════════════════════
+function abrirDetalhe(id){
+  atual = produtos.find(function(p){ return p.id===id; });
+  if(!atual) return;
+  trocar('detalhe');
+  document.getElementById('dNome').textContent  = atual.nome;
+  document.getElementById('dImg').src           = atual.img || 'https://placehold.co/400x220/1e1e1e/c8f43e?text=SENSI';
+  document.getElementById('dDesc').textContent  = atual.desc;
+  document.getElementById('dPreco').textContent = 'R$ '+parseFloat(atual.preco).toFixed(2).replace('.',',');
+  renderStars(); renderComentarios();
+}
+function comprarById(id){ abrirDetalhe(id); comprar(); }
+
+// ════════════════════════════════════════
+//  STARS
+// ════════════════════════════════════════
+function renderStars(){
+  var cont = document.getElementById('dStars'); cont.innerHTML='';
+  if(!cfg['aval']){ cont.innerHTML='<p style="font-size:12px;color:var(--muted)">Avaliações desativadas.</p>'; return; }
+  if(!atual.avaliacoes) atual.avaliacoes=[];
+  var avg = atual.avaliacoes.length ? Math.round(atual.avaliacoes.reduce(function(a,b){return a+b;})/atual.avaliacoes.length) : 0;
+  for(var i=1;i<=5;i++){ (function(idx){
+    var s = document.createElement('span');
+    s.className = 'star'+(idx<=avg?' filled':''); s.textContent='★';
+    s.addEventListener('mouseenter',function(){
+      cont.querySelectorAll('.star').forEach(function(st,j){
+        st.style.color=j<idx?'var(--accent)':'#2e2e2e';
+        st.style.transform=j<idx?'scale(1.15) translateY(-2px)':'scale(1)';
+        st.style.filter=j<idx?'drop-shadow(0 0 8px rgba(200,244,62,.65))':'none';
+      });
+    });
+    s.addEventListener('mouseleave',function(){ applyStars(cont,avg); });
+    s.addEventListener('click',function(){ avaliar(idx,s); });
+    cont.appendChild(s);
+  })(i); }
+  updateMedia(); applyStars(cont,avg);
+}
+function applyStars(cont,avg){
+  cont.querySelectorAll('.star').forEach(function(st,j){
+    st.style.color=j<avg?'var(--accent)':'#2e2e2e';
+    st.style.transform=j<avg?'scale(1.05)':'scale(1)';
+    st.style.filter=j<avg?'drop-shadow(0 0 8px rgba(200,244,62,.55))':'none';
+    st.style.transition='color .2s,transform .2s,filter .2s';
+  });
+}
+function updateMedia(){
+  if(!atual.avaliacoes||!atual.avaliacoes.length){ document.getElementById('dMedia').textContent='Sem notas ainda'; return; }
+  var m=(atual.avaliacoes.reduce(function(a,b){return a+b;})/atual.avaliacoes.length).toFixed(1);
+  document.getElementById('dMedia').textContent=m+' / 5.0 ('+atual.avaliacoes.length+' avaliações)';
+  var b=document.getElementById('mediaBadge'); b.classList.add('glow'); setTimeout(function(){b.classList.remove('glow');},1500);
+}
+function spawnParticles(el,n){
+  var rect=el.getBoundingClientRect(); var cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  var em=['⭐','✨','💥','🌟','⚡','🔥'];
+  for(var i=0;i<6+n*2;i++){ (function(){
+    var p=document.createElement('span'); p.className='star-particle';
+    var a=Math.random()*360*Math.PI/180,d=35+Math.random()*75;
+    p.style.left=cx+'px'; p.style.top=cy+'px';
+    p.style.setProperty('--fly','translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d-20)+'px) scale(0)');
+    p.style.animationDelay=(Math.random()*.12)+'s'; p.style.animationDuration=(.55+Math.random()*.3)+'s';
+    p.textContent=em[Math.floor(Math.random()*em.length)];
+    document.body.appendChild(p); setTimeout(function(){p.remove();},1000);
+  })(); }
+}
+async function avaliar(n,el){
+  if(!atual.avaliacoes) atual.avaliacoes=[];
+  atual.avaliacoes.push(n);
+  // salva avaliação online
+  produtos = produtos.map(function(p){ return p.id===atual.id ? atual : p; });
+  await salvarProdutos();
+  spawnParticles(el,n); toast('⭐ '+n+' estrela'+(n>1?'s':'')+' — obrigado!'); renderStars();
+}
+
+// ════════════════════════════════════════
+//  COMENTÁRIOS
+// ════════════════════════════════════════
+async function comentar(){
+  if(!cfg['coment']){ toast('💬 Comentários desativados.'); return; }
+  var c = document.getElementById('coment').value.trim(); if(!c) return;
+  if(!atual.comentarios) atual.comentarios=[];
+  atual.comentarios.push({texto:c, autor:usuarioAtual?usuarioAtual.nome:'Anônimo', data:new Date().toLocaleString('pt-BR')});
+  document.getElementById('coment').value='';
+  produtos = produtos.map(function(p){ return p.id===atual.id ? atual : p; });
+  await salvarProdutos();
+  renderComentarios(); toast('💬 Comentário publicado!');
+}
+function renderComentarios(){
+  var lista = document.getElementById('listaComentarios');
+  if(!cfg['coment']){ lista.innerHTML='<p style="color:var(--muted);font-size:13px">Comentários desativados.</p>'; return; }
+  if(!atual.comentarios||!atual.comentarios.length){ lista.innerHTML='<p style="color:var(--muted);font-size:13px;margin-bottom:10px">Nenhum comentário ainda.</p>'; return; }
+  lista.innerHTML = atual.comentarios.map(function(c,i){
+    var texto = typeof c==='string' ? c : c.texto;
+    var autor = typeof c==='string' ? '' : ' <small style="color:var(--muted)">— '+esc(c.autor)+'</small>';
+    return '<div class="comment-item" style="animation-delay:'+(i*.07)+'s">'+esc(texto)+autor+'</div>';
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  PIX / PEDIDOS
+// ════════════════════════════════════════
+function gerarCodigo(id){
+  var ts=Date.now().toString(36).toUpperCase().slice(-4);
+  var rnd=Math.random().toString(36).substring(2,6).toUpperCase();
+  return 'SS-'+id.toString().slice(-4).toUpperCase()+'-'+ts+'-'+rnd;
+}
+function mostrarPasso(n){
+  [1,2,3,4].forEach(function(i){ var el=document.getElementById('pix-step'+i); if(el) el.style.display=i===n?'block':'none'; });
+}
+function comprar(){
+  if(!atual) return;
+  if(cfg['logincompra']&&!usuarioAtual){ toast('⚠️ Faça login para comprar!'); document.getElementById('auth').style.display='block'; return; }
+  document.getElementById('pixValorLabel').textContent   = 'R$ '+parseFloat(atual.preco).toFixed(2).replace('.',',');
+  document.getElementById('pixChaveDisplay').textContent = atual.pixChave||'(não configurada)';
+  mostrarPasso(1); document.getElementById('pix').style.display='flex';
+}
+function copiarPix(){ navigator.clipboard.writeText(atual&&atual.pixChave?atual.pixChave:''); toast('✅ Chave Pix copiada!'); }
+function irParaPasso2(){
+  codigoPedido=gerarCodigo(atual.id);
+  document.getElementById('pixCodigo').textContent    = codigoPedido;
+  document.getElementById('pixValorInfo').textContent = 'R$ '+parseFloat(atual.preco).toFixed(2).replace('.',',');
+  document.getElementById('pixChaveInfo').textContent = atual.pixChave||'-';
+  document.getElementById('pixEmailInfo').textContent = atual.email||'-';
+  mostrarPasso(2);
+}
+function copiarCodigo(){ navigator.clipboard.writeText(codigoPedido); toast('📋 Código copiado!'); }
+
+async function finalizarPedido(){
+  var autoAp = !!cfg['auto'];
+  var pedido = {
+    id: 'ped_'+Date.now(),
+    codigo: codigoPedido,
+    produto: atual.nome, produtoId: atual.id,
+    preco: atual.preco, pixChave: atual.pixChave,
+    email: atual.email||'', linkEntrega: atual.linkEntrega||'',
+    comprador: usuarioAtual ? usuarioAtual.email : 'anônimo',
+    compradorId: usuarioAtual ? usuarioAtual.id : null,
+    donoId: atual.donoId,
+    data: new Date().toLocaleString('pt-BR'),
+    status: autoAp ? 'aprovado' : 'aguardando'
+  };
+  loading(true,'Registrando pedido...');
+  pedidos = await binGet('pedidos') || [];
+  pedidos.push(pedido);
+  await salvarPedidos();
+  loading(false);
+  document.getElementById('pixCodigoFinal').textContent = codigoPedido;
+  if(autoAp){
+    document.getElementById('step3Icon').textContent  = '✅';
+    document.getElementById('step3Title').textContent = 'Pedido aprovado!';
+    document.getElementById('step3Desc').textContent  = 'Aprovação automática! Acesse o produto abaixo.';
+    var btn = document.getElementById('btnAcessarProduto'); btn.style.display='block';
+    btn.onclick = function(){ abrirLink(atual.linkEntrega); };
+  } else {
+    document.getElementById('btnAcessarProduto').style.display='none';
+    document.getElementById('step3Icon').textContent  = '⏳';
+    document.getElementById('step3Title').textContent = 'Aguardando aprovação';
+    document.getElementById('step3Desc').textContent  = 'Pedido registrado! O vendedor vai verificar em breve.';
+  }
+  mostrarPasso(3);
+}
+
+async function verificarPedido(){
+  var cod = document.getElementById('codigoVerif').value.trim().toUpperCase();
+  if(!cod){ toast('⚠️ Digite seu código!'); return; }
+  loading(true,'Verificando...');
+  pedidos = await binGet('pedidos') || [];
+  loading(false);
+  var pedido = pedidos.find(function(p){ return p.codigo===cod; });
+  var res = document.getElementById('verificResult');
+  if(!pedido){ res.innerHTML='<div class="verif-box verif-not-found">❌ Código não encontrado.</div>'; return; }
+  if(pedido.status==='aprovado'){
+    var box=document.createElement('div'); box.className='verif-box verif-ok'; box.innerHTML='✅ Pagamento aprovado!';
+    var ba=document.createElement('button'); ba.className='btn'; ba.style.marginTop='12px'; ba.textContent='🚀 Acessar produto';
+    ba.addEventListener('click',function(){ abrirLink(pedido.linkEntrega); }); box.appendChild(ba); res.innerHTML=''; res.appendChild(box);
+  } else if(pedido.status==='recusado'){
+    res.innerHTML='<div class="verif-box verif-recusado">❌ Pedido recusado. Contato: '+esc(pedido.email)+'</div>';
+  } else {
+    res.innerHTML='<div class="verif-box verif-wait">⏳ Aguardando aprovação do vendedor.<br><small>'+esc(pedido.produto)+' · R$ '+esc(pedido.preco)+'</small></div>';
+  }
+}
+
+function abrirLink(link){ if(!link){toast('❌ Link não disponível.',true);return;} if(!link.startsWith('http'))link='https://'+link; window.open(link,'_blank'); }
+function abrirVerificar(){ document.getElementById('codigoVerif').value=''; document.getElementById('verificResult').innerHTML=''; mostrarPasso(4); document.getElementById('pix').style.display='flex'; }
+function fecharPix(){ var el=document.getElementById('pix'); el.style.opacity='0'; el.style.transition='opacity .25s'; setTimeout(function(){el.style.display='none';el.style.opacity='';el.style.transition='';},250); }
+
+// ════════════════════════════════════════
+//  PEDIDOS DO PERFIL
+// ════════════════════════════════════════
+async function carregarPedidosPerfil(){
+  if(!usuarioAtual) return;
+  loading(true,'Carregando pedidos...');
+  pedidos = await binGet('pedidos') || [];
+  loading(false);
+  var meusProd = produtos.filter(function(p){ return p.donoId===usuarioAtual.id; });
+  var meusProdIds = meusProd.map(function(p){ return p.id; });
+  var meus = pedidos.filter(function(p){ return meusProdIds.indexOf(p.produtoId)!==-1; }).slice().reverse();
+  var lista = document.getElementById('listaPedidosPerfil'); lista.innerHTML='';
+  if(!meus.length){ lista.innerHTML='<p style="color:var(--muted);font-size:13px;text-align:center;padding:30px 0">Nenhum pedido ainda.</p>'; return; }
+  meus.forEach(function(p,i){
+    var card=document.createElement('div'); card.className='pedido-mini'; card.style.animationDelay=(i*.04)+'s';
+    var info=document.createElement('div'); info.className='pedido-mini-info';
+    info.innerHTML='<div class="pedido-mini-cod">'+esc(p.codigo)+'</div>'+
+      '<div class="pedido-mini-prod">'+esc(p.produto)+'</div>'+
+      '<div class="pedido-mini-data">'+esc(p.comprador)+' · R$ '+esc(p.preco)+'<br>'+esc(p.data)+'</div>';
+    card.appendChild(info);
+    if(p.status==='aguardando'){
+      var ac=document.createElement('div'); ac.className='pedido-mini-actions';
+      var ba=document.createElement('button'); ba.className='btn-mini-ap'; ba.textContent='✅ Aprovar';
+      ba.addEventListener('click',(function(id){return function(){aprovarP(id);};})(p.id));
+      var br=document.createElement('button'); br.className='btn-mini-rc'; br.textContent='❌ Recusar';
+      br.addEventListener('click',(function(id){return function(){recusarP(id);};})(p.id));
+      ac.appendChild(ba); ac.appendChild(br); card.appendChild(ac);
+    } else {
+      var badge=document.createElement('span'); badge.className='pedido-status-badge status-'+p.status;
+      badge.textContent=p.status==='aprovado'?'✅ Aprovado':'❌ Recusado'; card.appendChild(badge);
+    }
+    lista.appendChild(card);
+  });
+}
+
+async function aprovarP(pedidoId){
+  loading(true,'Aprovando...');
+  pedidos = await binGet('pedidos') || [];
+  pedidos = pedidos.map(function(p){ return p.id===pedidoId ? Object.assign({},p,{status:'aprovado'}) : p; });
+  await salvarPedidos();
+  loading(false);
+  toast('✅ Pedido aprovado!'); carregarPedidosPerfil();
+}
+async function recusarP(pedidoId){
+  loading(true,'Recusando...');
+  pedidos = await binGet('pedidos') || [];
+  pedidos = pedidos.map(function(p){ return p.id===pedidoId ? Object.assign({},p,{status:'recusado'}) : p; });
+  await salvarPedidos();
+  loading(false);
+  toast('❌ Pedido recusado.'); carregarPedidosPerfil();
+}
+
+async function apagarProdutos(){
+  if(!confirm('Apagar TODOS os seus produtos?')) return;
+  if(!usuarioAtual) return;
+  loading(true,'Apagando...');
+  produtos = await binGet('produtos') || [];
+  produtos = produtos.filter(function(p){ return p.donoId!==usuarioAtual.id; });
+  await salvarProdutos();
+  loading(false);
+  render(produtos); toast('🗑️ Produtos apagados!');
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+trocar('loja-wrap');
+syncUI();
+atualizarBannerSalvo();
+carregarTudo().then(function(){
+  if(!usuarioAtual) document.getElementById('auth').style.display='block';
+});
+</script>
+</body>
+</html>
